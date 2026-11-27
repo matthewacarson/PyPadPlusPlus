@@ -177,20 +177,18 @@ def getCallTip(command='', locals=None):
         pass
     elif inspect.isfunction(obj):
         # tip1 is a string like: "getCallTip(command='', locals=None)"
-        argspec = inspect.getfullargspec(obj)
-        argspec = inspect.formatargspec(*argspec)
-        if dropSelf:
-            # The first parameter to a method is a reference to an
-            # instance, usually coded as "self", and is usually passed
-            # automatically by Python; therefore we want to drop it.
-            temp = argspec.split(',')
-            if len(temp) == 1:  # No other arguments.
-                argspec = '()'
-            elif temp[0][:2] == '(*': # first param is like *args, not self
-                pass
-            else:  # Drop the first argument.
-                argspec = '(' + ','.join(temp[1:]).lstrip()
-        tip1 = name + argspec
+        try:
+            signature = inspect.signature(obj)
+        except (TypeError, ValueError):
+            pass
+        else:
+            parameters = list(signature.parameters.values())
+            if dropSelf and parameters and parameters[0].kind in (
+                    inspect.Parameter.POSITIONAL_ONLY,
+                    inspect.Parameter.POSITIONAL_OR_KEYWORD):
+                signature = signature.replace(parameters=parameters[1:])
+            argspec = str(signature.replace(return_annotation=inspect.Signature.empty))
+            tip1 = name + str(signature)
     doc = ''
     if callable(obj):
         try:
