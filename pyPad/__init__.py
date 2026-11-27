@@ -13,6 +13,8 @@ PY3 = sys.version_info[0] >= 3
 import threading
 from math import sin, pi
 
+getTextRange = getattr(editor, 'getTextRangeFull', None) or editor.getTextRange
+
 from ctypes import windll, Structure, c_ulong, byref
 def GetCursorPos():
     point = (c_ulong*2)()
@@ -43,6 +45,7 @@ class PseudoFileOut:
     def __init__(self, write):
         self.write = write
     def write(self, s): pass
+    def flush(self): pass
 
 class pyPadPlusPlus:
     def __init__(self, externalPython=None, matplotlib_eventHandler=True, cellHighlight=True,
@@ -288,7 +291,7 @@ class pyPadPlusPlus:
             editor.research('^# ?%%(.*)$', lambda m: iMatch.append(m.span(0)[0]-1), 0, iStart+4, iDocEnd-1, 1)
             iEnd = iMatch[0] if len(iMatch) else iDocEnd
             iLineEnd = editor.lineFromPosition(iEnd)
-            block = editor.getTextRange(iStart, iEnd).rstrip()
+            block = getTextRange(iStart, iEnd).rstrip()
             r = self.interp.tryCode(iLineStart, filename, block)
             if r is None:
                 self.hideMarkers(bufferID)
@@ -304,7 +307,7 @@ class pyPadPlusPlus:
 
             while requireMore:
                 iEnd = editor.getLineEndPosition(iLineEnd)
-                block = editor.getTextRange(iStart, iEnd).rstrip()
+                block = getTextRange(iStart, iEnd).rstrip()
                 if block:
                     res = self.interp.tryCode(iLineStart, filename, block)
                     if res is None:
@@ -318,7 +321,7 @@ class pyPadPlusPlus:
                     if nextLine is None:
                         self.bufferActive = 0
                         iEnd = editor.getLength()
-                        block = editor.getTextRange(iStart, iEnd).rstrip()
+                        block = getTextRange(iStart, iEnd).rstrip()
                         err, buff = self.interp.execute(block,iLineStart,filename)
                         self.outBuffer(buff)
                         self.setMarkers(iLineStart, iLineEnd, block, iMarker=self.m_error, bufferID=bufferID)
@@ -396,7 +399,7 @@ class pyPadPlusPlus:
         variable that is required to evaluate the variable'''
         iLine = editor.lineFromPosition(iPos)
         iStart = editor.positionFromLine(iLine)
-        linePart = editor.getTextRange(iStart, iPos - 1)
+        linePart = getTextRange(iStart, iPos - 1)
         return linePart
 
     def completeBlockStart(self, iLine, inspectLineBefore):
@@ -640,7 +643,7 @@ class pyPadPlusPlus:
             CT_expression = self.popupForSelectedExpression
         if iEnd != iStart and iStart <= pos <= iEnd:
             if CT_expression and iEnd - iStart > 1:
-                expression = editor.getTextRange(iStart, iEnd)
+                expression = getTextRange(iStart, iEnd)
                 if expression =='False':
                     self.activeCalltip = False
                     editor.callTipShow(iStart, 'set to True')
@@ -656,8 +659,8 @@ class pyPadPlusPlus:
                         editor.callTipSetHlt(0, int(nHighlight))
             else:
                 iLineStart = editor.positionFromLine(editor.lineFromPosition(iStart))
-                var = editor.getTextRange(iStart, iEnd)
-                line = editor.getTextRange(iLineStart, iEnd)
+                var = getTextRange(iStart, iEnd)
+                line = getTextRange(iLineStart, iEnd)
                 if var == '.':
                     autoCompleteList = self.interp.autoCompleteObject(self.getUncompleteLine(iStart+1))
                     if autoCompleteList:

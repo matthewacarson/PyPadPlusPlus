@@ -1,5 +1,7 @@
 import Npp, datetime, os
-text = Npp.editor.getTextRange(editor.getSelectionStart(), editor.getSelectionEnd()).rstrip()
+from pyPad import getTextRange
+
+text = getTextRange(Npp.editor.getSelectionStart(), Npp.editor.getSelectionEnd()).rstrip()
  
 filename = 'codeSnippetsLog.txt'
 logDir = os.path.expanduser("~")
