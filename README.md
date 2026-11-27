@@ -47,7 +47,34 @@ Tutorial video on PyPadPlusPlus by Amit Christian:
 PyPadPlusPlus requires Notepad++ and PythonScript. Since the installation is quite cumbersome you can download the [latest release](https://github.com/bitagoras/PyPadPlusPlus/releases/latest) ready-to-play in a bundle with Notepad++ v8.6, PythonScript v3.0.16.0 and Python 3.10 as portable version:
 * Download [`Npp8.6_32bit_PyPadPlusPlus1.3.0_Python3.10.11.zip`](https://github.com/bitagoras/PyPadPlusPlus/releases/download/v1.3.0/Npp8.6_32bit_PyPadPlusPlus1.3.0_Python3.10.11.zip), unzip it into a folder and start `notepad++.exe`.
 
-#### Installation
+#### Windows setup
+
+This setup was tested with 64-bit Notepad++ 8.9.9.1, PythonScript 3.0.27 x64, and Python 3.13.14 from the Microsoft Store. Use the scripts from this repository checkout.
+
+1. Close Notepad++. Download `PythonScript_Full_3.0.27.0_x64.zip` and extract it into the folder containing `notepad++.exe`, usually `C:\Program Files\Notepad++`. The DLL should land at `plugins\PythonScript\PythonScript.dll` under that folder. Windows may ask for administrator access if Notepad++ is installed in Program Files. [PythonScript 3.0.27 release](https://github.com/bruderstein/PythonScript/releases/tag/v3.0.27)
+2. Create `%APPDATA%\Notepad++\plugins\Config\PythonScript\scripts` if needed. Copy the top-level `pyPad*.py` files, `codeSnippetsLog.py`, and the entire `pyPad` folder into it.
+3. In the copied `pyPadStart.py`, replace `pythonPath = None` with the following for Store Python 3.13. For another external Python installation, set `pythonPath` to the full path to its `pythonw.exe`.
+
+   ```python
+   import os
+
+   pythonPath = os.path.join(
+       os.environ['LOCALAPPDATA'], 'Microsoft', 'WindowsApps', 'pythonw3.13.exe'
+   )
+   ```
+
+4. Open Notepad++ and go to **Plugins → Python Script → Configuration**. Select **User Scripts** and add `pyPadExecute.py` under **Menu items**. You can also add `pyPadExecuteFix.py`, `pyPadClear.py`, `pyPadCalltip.py`, `pyPadRestart.py`, and `codeSnippetsLog.py`. Click **OK** and restart Notepad++.
+5. Paste the following line into a `.py` tab, put the caret on it, and run **Plugins → Python Script → pyPadExecute**. The console should show the version and executable for your external Python.
+
+   ```python
+   import sys; print(sys.version); print(sys.executable)
+   ```
+
+For keyboard access, back up `%APPDATA%\Notepad++\shortcuts.xml` and choose an available binding for `pyPadExecute` under **Settings → Shortcut Mapper → Plugin commands**. Notepad++ assigns `Shift+Enter` to insert a newline by default.
+
+Restart worked with an idle kernel during testing. The replacement kernel stopped responding when `pyPadRestart` interrupted running code.
+
+#### Installation for other configurations
 
 If you need to install PyPadPlusPlus in another version of Notepad++ there is some more work to do:
 
