@@ -61,7 +61,7 @@ class interpreter:
         assert os.path.exists(pythonPath), 'file pythonw.exe not found.'
         self.outBuffer = outBuffer
         clientPath = os.path.join(os.path.dirname(__file__), 'pyPadClient.py')
-        self.StartCommand = pythonPath + ' -u ' + '"' + clientPath + '"'
+        self.StartCommand = [pythonPath, '-u', clientPath]
         print("start kernel:", self.StartCommand)
         self.kernelActive = threading.Event()
         self.kernelAlive = kernelAlive = threading.Event()
