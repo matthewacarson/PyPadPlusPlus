@@ -49,7 +49,7 @@ PyPadPlusPlus requires Notepad++ and PythonScript. Since the installation is qui
 
 #### Windows setup
 
-This setup was tested with 64-bit Notepad++ 8.9.9.1, PythonScript 3.0.27 x64, and Python 3.13.14 from the Microsoft Store. Use the scripts from this repository checkout.
+This setup was tested with PythonScript 3.0.27 x64 in two configurations: 64-bit Notepad++ 8.9.9.1 with Python 3.13.14 from the Microsoft Store, and 64-bit Notepad++ 8.9.6.4 with Python 3.12.10 from python.org. Use the scripts from this repository checkout.
 
 1. Close Notepad++. Download `PythonScript_Full_3.0.27.0_x64.zip` and extract it into the folder containing `notepad++.exe`, usually `C:\Program Files\Notepad++`. The DLL should land at `plugins\PythonScript\PythonScript.dll` under that folder. Windows may ask for administrator access if Notepad++ is installed in Program Files. [PythonScript 3.0.27 release](https://github.com/bruderstein/PythonScript/releases/tag/v3.0.27)
 2. Create `%APPDATA%\Notepad++\plugins\Config\PythonScript\scripts` if needed. Copy the top-level `pyPad*.py` files, `codeSnippetsLog.py`, and the entire `pyPad` folder into it.
@@ -63,6 +63,16 @@ This setup was tested with 64-bit Notepad++ 8.9.9.1, PythonScript 3.0.27 x64, an
    )
    ```
 
+   For a per-user python.org installation, use the version folder under `%LOCALAPPDATA%\Programs\Python`. For Python 3.12:
+
+   ```python
+   import os
+
+   pythonPath = os.path.join(
+       os.environ['LOCALAPPDATA'], 'Programs', 'Python', 'Python312', 'pythonw.exe'
+   )
+   ```
+
 4. Open Notepad++ and go to **Plugins → Python Script → Configuration**. Select **User Scripts** and add `pyPadExecute.py` under **Menu items**. You can also add `pyPadExecuteFix.py`, `pyPadClear.py`, `pyPadCalltip.py`, `pyPadRestart.py`, and `codeSnippetsLog.py`. Click **OK** and restart Notepad++.
 5. Paste the following line into a `.py` tab, put the caret on it, and run **Plugins → Python Script → pyPadExecute**. The console should show the version and executable for your external Python.
 
@@ -71,6 +81,18 @@ This setup was tested with 64-bit Notepad++ 8.9.9.1, PythonScript 3.0.27 x64, an
    ```
 
 For keyboard access, back up `%APPDATA%\Notepad++\shortcuts.xml` and choose an available binding for `pyPadExecute` under **Settings → Shortcut Mapper → Plugin commands**. Notepad++ assigns `Shift+Enter` to insert a newline by default.
+
+The following set does not conflict with the default shortcuts of Notepad++ 8.9.6.4 or 8.9.9.1 once **Word Completion** is moved off `Ctrl+Enter`. First, under **Main menu**, change **Word Completion** from `Ctrl+Enter` to `Alt+Enter`. Then assign these under **Plugin commands**:
+
+* `pyPadExecute`: `Ctrl+Enter`
+* `pyPadExecuteFix`: `Ctrl+Shift+Enter`
+* `pyPadClear`: `Ctrl+Alt+Shift+C`
+* `Show Console`: `Ctrl+Alt+C`
+* `pyPadRestart`: `Alt+R`
+* `codeSnippetsLog`: `Alt+S`
+* `pyPadCalltip`: `Alt+Space`
+
+`Alt+R` and `Alt+S` take the place of the access keys that open the **Run** and **Search** menus.
 
 Restart worked with an idle kernel during testing. The replacement kernel stopped responding when `pyPadRestart` interrupted running code.
 
